@@ -1,5 +1,13 @@
+<<<<<<< HEAD
 .venv/
 __pycache__/
 *.pyc
 .env
 .streamlit/secrets.toml
+=======
+.venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+>>>>>>> f438493e1f41a79d9017279f95b10158c111ee57
