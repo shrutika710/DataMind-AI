@@ -3,9 +3,14 @@ from __future__ import annotations
 
 import streamlit as st
 
+from database.connection import SessionLocal
+from database.models import Dataset
+
 from utils.helpers import detect_column_types, fmt_num, log_recent, memory_mb
 from utils.security import safe_log_error, sensitive_columns
 from utils.validation import MAX_FILE_MB, ValidationError, load_dataframe
+
+
 
 SAMPLE_PATH = "sample_data/sample_sales.csv"
 
@@ -28,6 +33,31 @@ def _set_dataset(df, name: str) -> None:
     st.session_state["recent"] = []
     log_recent(f"Loaded dataset '{name}'")
 
+def save_dataset_metadata(df, filename):
+    db = SessionLocal()
+
+    try:
+        file_type = filename.rsplit(".", 1)[-1].lower()
+
+        dataset = Dataset(
+            filename=filename,
+            file_type=file_type,
+            row_count=int(df.shape[0]),
+            column_count=int(df.shape[1])
+        )
+
+        db.add(dataset)
+        db.commit()
+
+        return True
+
+    except Exception as e:
+        db.rollback()
+        st.warning(f"Dataset loaded, but database saving failed: {e}")
+        return False
+
+    finally:
+        db.close()
 
 def render() -> None:
     st.subheader("📤 Upload Dataset")
